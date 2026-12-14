@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المكتب الافتراضي</title>
+<meta name="claude:search" content="مكتب افتراضي لمتابعة فريق عمل: خريطة مكتب مرسومة فيها مكاتب وغرفة اجتماعات واستراحة، وكل عضو يظهر في مكانه حسب حالته. لوحة مهام كانبان (للتنفيذ، جاري، تم) مع عدّاد وقت لكل مهمة ولكل شخص. Virtual office team tracker with floor plan, presence status, kanban board and time tracking.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0d0f12,#eef1f5);--mute:light-dark(#5b616b,#9aa1ab);--line:light-dark(#e3e5e8,#262b33);--card:light-dark(#fff,#161a21);--floor:#14171c;--room:#1d222a;--desk:#eef0f2;
+--ok:#00a05a;--busy:#e6261f;--meet:#0a5cff;--brk:#ffb400;--off:#8a8f98}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:800 clamp(32px,5vw,48px)/1.05 "IBM Plex Sans Arabic",Figtree,sans-serif;margin:0}
+h2{font:700 24px/1.2 "IBM Plex Sans Arabic",sans-serif;margin:0 0 14px}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.counts{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;color:var(--mute)}
+.counts b{font-family:Figtree,sans-serif;color:var(--ink)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
+button,select,input{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:600}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.sm{min-height:36px;padding:0 10px;font-size:14px}
+button:focus-visible,select:focus-visible,input:focus-visible,.av:focus-visible{outline:3px solid var(--meet);outline-offset:2px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+select,input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;width:100%}
+
+/* office floor */
+.floorband{background:var(--floor);color:#eef1f5}
+.office{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;gap:12px}
+.room{background:var(--room);border:2px solid #2c333d;border-radius:14px;padding:14px;position:relative}
+.room h3{margin:0 0 10px;font-size:15px;font-weight:600;color:#c4cad3}
+.work{grid-column:1/-1}
+.desks{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:14px}
+.desk{position:relative;height:132px}
+.desk .top{position:absolute;inset:0 0 auto 0;height:58px;background:var(--desk);border-radius:8px;box-shadow:0 6px 0 #0a0c10}
+.desk .top::before{content:"";position:absolute;top:8px;left:50%;width:46px;height:28px;margin-left:-23px;background:#2a3039;border-radius:4px;border-bottom:4px solid #444c57}
+.desk .top::after{content:"";position:absolute;top:42px;left:50%;width:30px;height:6px;margin-left:-15px;background:#c9cdd3;border-radius:3px}
+.desk .seat{position:absolute;left:50%;top:58px;transform:translateX(-50%);text-align:center;width:100%}
+.desk .nm{font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#dfe3e8}
+.desk.empty .top{opacity:.45}
+.av{width:52px;height:52px;border-radius:50%;display:inline-grid;place-items:center;font:800 18px Figtree,"IBM Plex Sans Arabic",sans-serif;color:#fff;border:4px solid var(--off);position:relative;cursor:pointer;margin:0 auto}
+.av::after{content:"";position:absolute;bottom:-3px;inset-inline-end:-3px;width:14px;height:14px;border-radius:50%;background:var(--st,var(--off));border:3px solid var(--room)}
+.av.ghost{opacity:.35;filter:grayscale(1)}
+.av.sel{box-shadow:0 0 0 4px #fff}
+.meet .table{margin:6px auto 10px;width:70%;height:46px;border-radius:24px;background:#3a2f25;box-shadow:inset 0 -6px 0 #2a211a}
+.lounge .sofa{margin:6px auto 10px;width:72%;height:40px;border-radius:12px 12px 6px 6px;background:var(--brk);box-shadow:inset 0 -10px 0 #c98d00}
+.group{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:60px}
+.group .cell{text-align:center;width:68px}
+.group .nm{font-size:13px;color:#dfe3e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hint{color:#8f97a2;font-size:14px;text-align:center;margin:6px 0 0}
+
+/* side panel */
+.panel{background:#fff;color:#0d0f12;border-radius:14px;padding:18px;align-self:start}
+:root[data-theme=dark] .panel{background:#1b2028;color:#eef1f5}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .panel{background:#1b2028;color:#eef1f5}}
+.panel .who{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.panel .who .av{--room:#fff}
+.panel h2{margin:0;font-size:22px}
+.panel .role{color:var(--mute);font-size:14px}
+.sts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.sts button{min-height:40px;font-size:14px;padding:0 10px}
+.sts button.on{color:#fff;border-color:transparent}
+.big{font:800 34px/1 Figtree,sans-serif}
+.lbl{color:var(--mute);font-size:14px}
+.now{border-radius:10px;padding:10px 12px;margin:12px 0;background:color-mix(in srgb,var(--busy) 12%,transparent)}
+.ptasks{list-style:none;margin:8px 0 0;padding:0}
+.ptasks li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+.ptasks .t{flex:1}
+.ptasks .tm{font-family:Figtree,sans-serif;color:var(--mute);font-size:14px}
+
+/* board */
+.boardhead{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+.boardhead label{display:block;font-size:14px;color:var(--mute)}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.col{background:light-dark(#f4f5f7,#151920);border-radius:14px;padding:12px;min-height:160px}
+.col h3{margin:0 0 10px;font-size:17px;display:flex;justify-content:space-between}
+.col h3 span{font-family:Figtree,sans-serif;color:var(--mute)}
+.task{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.task.run{border-color:var(--busy);box-shadow:inset 4px 0 0 var(--busy)}
+.task .tt{font-weight:600;margin-bottom:6px;overflow-wrap:anywhere}
+.task .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-bottom:8px}
+.chip{display:inline-flex;align-items:center;gap:6px}
+.chip i{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font:800 11px Figtree,sans-serif;font-style:normal}
+.task .row{display:flex;gap:6px;flex-wrap:wrap}
+.clock{font-family:Figtree,sans-serif;font-weight:600;color:var(--ink)}
+.empty-st{text-align:center;padding:40px 16px}
+.empty-st p{color:#aab1bb;max-width:420px;margin:10px auto 18px}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+
+dialog{border:0;border-radius:16px;padding:22px;width:min(420px,92vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+dialog h2{margin-bottom:12px}
+dialog label{display:block;margin:10px 0 4px;font-size:14px;color:var(--mute)}
+dialog .acts{margin-top:18px;justify-content:flex-start}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:12px;display:none;gap:10px;align-items:center;z-index:9}
+.toast.show{display:flex}
+.toast button{min-height:36px}
+@media(max-width:860px){.office{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.board{grid-template-columns:minmax(0,1fr)}.plan{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <h1>المكتب الافتراضي</h1>
+      <div class="counts" id="counts"></div>
+    </div>
+    <div class="acts">
+      <button class="pri" id="addP">+ عضو جديد</button>
+      <button id="addT">+ مهمة جديدة</button>
+    </div>
+  </div>
+</header>
+
+<section class="band floorband">
+  <div class="wrap office">
+    <div id="plan" class="plan"></div>
+    <aside class="panel" id="panel"></aside>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="boardhead">
+      <h2 style="margin:0">لوحة المهام</h2>
+      <div style="width:220px"><label for="flt">عرض مهام</label>
+        <select id="flt"><option value="">كل الفريق</option></select></div>
+    </div>
+    <div class="board" id="board"></div>
+    <p class="note" id="mode"></p>
+  </div>
+</section>
+
+<dialog id="dP"><form id="fP">
+  <h2 id="dPh">عضو جديد</h2>
+  <label for="pName">الاسم</label><input id="pName" required maxlength="40">
+  <label for="pRole">الدور</label><input id="pRole" maxlength="40" placeholder="مثلاً: مصمم، مطوّر">
+  <div class="acts"><button class="pri" type="submit">حفظ</button><button type="button" data-close>إلغاء</button></div>
+</form></dialog>
+
+<dialog id="dT"><form id="fT">
+  <h2>مهمة جديدة</h2>
+  <label for="tTitle">المهمة</label><input id="tTitle" required maxlength="120">
+  <label for="tOwner">المسؤول</label><select id="tOwner"></select>
+  <div class="acts"><button class="pri" type="submit">إضافة</button><button type="button" data-close>إلغاء</button></div>
+</form></dialog>
+
+<div class="toast" id="toast"><span id="toastT"></span><button id="undo">تراجع</button></div>
+
+<script>
+{
+const ST={available:["متاح","--ok"],busy:["مشغول","--busy"],meeting:["في اجتماع","--meet"],break:["استراحة","--brk"],offline:["غير متصل","--off"]};
+const COLS={todo:"للتنفيذ",doing:"جاري",done:"تم"};
+const ORDER=["todo","doing","done"];
+const PAL=["#e6261f","#0a5cff","#00a05a","#c98d00","#8e3bd1","#00a3b4","#d6336c","#4a5a6a"];
+const S={people:{},tasks:{}};
+let db=null,sel=null,last=null,editId=null,loaded=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const ini=n=>{const w=String(n||"?").trim().split(/\s+/);return /^[\u0600-\u06FF]/.test(w[0])?w[0][0]:w.slice(0,2).map(x=>x[0]).join("").toUpperCase()};
+const spent=t=>(t.spent||0)+(t.started?(Date.now()-t.started)/1000:0);
+const fmt=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":":"")+String(m).padStart(h?2:1,"0")+":"+String(x).padStart(2,"0")};
+const people=()=>Object.values(S.people).sort((a,b)=>(a.created||0)-(b.created||0));
+const tasks=()=>Object.values(S.tasks).sort((a,b)=>(a.created||0)-(b.created||0));
+const pc=p=>PAL[people().indexOf(p)%PAL.length]||PAL[0];
+
+/* storage: shared db when available, else this browser only */
+const LK="vo-office-v1";
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LK)||"null");if(d){S.people=d.people||{};S.tasks=d.tasks||{};return true}}catch(e){}return false}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}}
+async function put(col,obj){
+  if(db){try{await db.doc(col+"/"+obj.id).set(obj)}catch(e){toast("تعذّر الحفظ")}}
+  else{S[col][obj.id]=obj;saveLocal();render()}
+}
+async function del(col,id){
+  if(db){try{await db.doc(col+"/"+id).delete()}catch(e){toast("تعذّر الحذف")}}
+  else{delete S[col][id];saveLocal();render()}
+}
+const patch=(col,id,p)=>{const o=S[col][id];if(o)return put(col,{...o,...p})};
+
+function sample(){
+  const now=Date.now(),P=[["سارة أحمد","مديرة المشروع","meeting"],["عمر خالد","مطوّر","busy"],["ليلى حسن","مصممة","available"],["يوسف علي","مطوّر","break"],["منى سمير","دعم فني","offline"]];
+  P.forEach((p,i)=>{const id="p"+i;S.people[id]={id,name:p[0],role:p[1],status:p[2],created:now+i}});
+  [["مراجعة خطة الإطلاق","p0","doing",2400],["إصلاح صفحة الدفع","p1","doing",5400,1],["تصميم شاشة الإعدادات","p2","todo",0],["ربط الإشعارات","p3","todo",0],["تحديث الشعار","p2","done",7200],["الرد على تذاكر الأسبوع","p4","done",3600]]
+    .forEach((t,i)=>{const id="t"+i;S.tasks[id]={id,title:t[0],owner:t[1],status:t[2],spent:t[3],started:t[4]?now-900000:null,created:now+i}});
+}
+
+/* rendering */
+function av(p,extra=""){
+  const st=ST[p.status]||ST.offline;
+  return `<span class="av ${extra} ${sel===p.id?"sel":""}" tabindex="0" role="button" data-p="${esc(p.id)}" aria-label="${esc(p.name)}، ${st[0]}" style="background:${pc(p)};border-color:var(${st[1]});--st:var(${st[1]})">${esc(ini(p.name))}</span>`;
+}
+function renderPlan(){
+  const ps=people();
+  if(!ps.length){
+    $("plan").innerHTML=`<div class="room work empty-st"><h3 style="font-size:22px;color:#fff">المكتب فاضي لسه</h3><p>ضيف أعضاء الفريق، وكل واحد هياخد مكتب. حالته بتحدد هو قاعد فين: على مكتبه، في الاجتماع، أو في الاستراحة.</p><button class="pri" data-act="addP" style="background:#fff;color:#111">+ أول عضو</button></div>`;
+    return;
+  }
+  const atDesk=p=>p.status==="available"||p.status==="busy";
+  const desks=ps.map(p=>{
+    const here=atDesk(p);
+    return `<div class="desk ${here?"":"empty"}"><div class="top"></div><div class="seat">${av(p,here?"":"ghost")}<div class="nm">${esc(p.name)}</div></div></div>`;
+  }).join("");
+  const grp=(k,txt)=>{const g=ps.filter(p=>p.status===k);return g.length?g.map(p=>`<div class="cell">${av(p)}<div class="nm">${esc(p.name.split(/\s+/)[0])}</div></div>`).join(""):`<p class="hint">${txt}</p>`};
+  $("plan").innerHTML=`
+   <div class="room work"><h3>منطقة العمل</h3><div class="desks">${desks}</div></div>
+   <div class="room meet"><h3>غرفة الاجتماعات</h3><div class="table"></div><div class="group">${grp("meeting","مفيش اجتماع دلوقتي")}</div></div>
+   <div class="room lounge"><h3>الاستراحة</h3><div class="sofa"></div><div class="group">${grp("break","الكل شغّال")}</div></div>`;
+}
+function renderPanel(){
+  const p=S.people[sel];
+  if(!p){
+    const ps=people(),tot=tasks().reduce((a,t)=>a+spent(t),0);
+    $("panel").innerHTML=`<h2>الفريق النهارده</h2><p class="role">اضغط على أي شخص في المكتب تشوف مهامه ووقته وتغيّر حالته.</p>
+      <div class="lbl" style="margin-top:14px">إجمالي وقت الشغل المسجّل</div><div class="big" data-total>${fmt(tot)}</div>
+      <ul class="ptasks">${ps.map(x=>{const s=tasks().filter(t=>t.owner===x.id).reduce((a,t)=>a+spent(t),0);return `<li><span class="t chip"><i style="background:${pc(x)}">${esc(ini(x.name))}</i>${esc(x.name)}</span><span class="tm" data-pt="${esc(x.id)}">${fmt(s)}</span></li>`}).join("")}</ul>`;
+    return;
+  }
+  const mine=tasks().filter(t=>t.owner===p.id),run=mine.find(t=>t.started),tot=mine.reduce((a,t)=>a+spent(t),0);
+  $("panel").innerHTML=`
+   <div class="who">${av(p)}<div><h2>${esc(p.name)}</h2><div class="role">${esc(p.role||"—")}</div></div></div>
+   <div class="sts" role="group" aria-label="الحالة">${Object.entries(ST).map(([k,v])=>`<button class="${p.status===k?"on":""}" style="${p.status===k?`background:var(${v[1]})`:""}" data-st="${k}"><span class="dot" style="background:var(${v[1]})"></span>${v[0]}</button>`).join("")}</div>
+   <div class="lbl">إجمالي الوقت على المهام</div><div class="big" data-pt="${esc(p.id)}">${fmt(tot)}</div>
+   ${run?`<div class="now"><div class="lbl">شغّال دلوقتي على</div><b>${esc(run.title)}</b> · <span class="clock" data-run="${esc(run.id)}">${fmt(spent(run))}</span></div>`:""}
+   <ul class="ptasks">${mine.length?mine.map(t=>`<li><span class="t">${t.status==="done"?"✓ ":""}${esc(t.title)}</span><span class="tm" data-run="${esc(t.id)}">${fmt(spent(t))}</span>${t.status!=="done"?`<button class="sm" data-tog="${esc(t.id)}">${t.started?"إيقاف":"ابدأ"}</button>`:""}</li>`).join(""):`<li class="lbl">مفيش مهام لسه</li>`}</ul>
+   <div class="acts" style="margin-top:14px"><button class="sm" data-act="addTfor">+ مهمة له</button><button class="sm" data-act="editP">تعديل</button><button class="sm" data-act="delP">حذف</button><button class="sm" data-act="close">رجوع للفريق</button></div>`;
+}
+function renderBoard(){
+  const f=$("flt").value,ts=tasks().filter(t=>!f||t.owner===f);
+  $("board").innerHTML=ORDER.map(k=>{
+    const list=ts.filter(t=>t.status===k);
+    return `<div class="col"><h3>${COLS[k]}<span>${list.length}</span></h3>${list.map(t=>{
+      const o=S.people[t.owner],i=ORDER.indexOf(k);
+      return `<div class="task ${t.started?"run":""}"><div class="tt">${esc(t.title)}</div>
+       <div class="meta"><span class="chip">${o?`<i style="background:${pc(o)}">${esc(ini(o.name))}</i>${esc(o.name)}`:"بدون مسؤول"}</span><span class="clock" data-run="${esc(t.id)}">${fmt(spent(t))}</span></div>
+       <div class="row">${k!=="done"?`<button class="sm" data-tog="${esc(t.id)}">${t.started?"إيقاف":"ابدأ"}</button>`:""}
+       ${i>0?`<button class="sm" data-mv="${esc(t.id)}" data-to="${ORDER[i-1]}" aria-label="رجوع">→</button>`:""}
+       ${i<2?`<button class="sm" data-mv="${esc(t.id)}" data-to="${ORDER[i+1]}">${i===1?"تم ✓":"← جاري"}</button>`:""}
+       <button class="sm" data-delT="${esc(t.id)}" aria-label="حذف المهمة">حذف</button></div></div>`}).join("")||`<p class="lbl">مفيش</p>`}</div>`;
+  }).join("");
+}
+function renderCounts(){
+  const ps=people();
+  $("counts").innerHTML=Object.entries(ST).map(([k,v])=>`<span><span class="dot" style="background:var(${v[1]})"></span>${v[0]} <b>${ps.filter(p=>p.status===k).length}</b></span>`).join("")+`<span>مهام جارية <b>${tasks().filter(t=>t.status==="doing").length}</b></span>`;
+  const f=$("flt"),cur=f.value;
+  f.innerHTML=`<option value="">كل الفريق</option>`+ps.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+  f.value=S.people[cur]?cur:"";
+}
+function render(){if(sel&&!S.people[sel])sel=null;renderCounts();renderPlan();renderPanel();renderBoard()}
+
+/* live clocks */
+setInterval(()=>{
+  document.querySelectorAll("[data-run]").forEach(el=>{const t=S.tasks[el.dataset.run];if(t&&t.started)el.textContent=fmt(spent(t))});
+  document.querySelectorAll("[data-pt]").forEach(el=>{const id=el.dataset.pt;el.textContent=fmt(tasks().filter(t=>t.owner===id).reduce((a,t)=>a+spent(t),0))});
+  const tot=document.querySelector("[data-total]");if(tot)tot.textContent=fmt(tasks().reduce((a,t)=>a+spent(t),0));
+},1000);
+
+/* actions */
+function toast(msg,canUndo){$("toastT").textContent=msg;$("undo").style.display=canUndo?"":"none";$("toast").classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>$("toast").classList.remove("show"),6000)}
+async function toggle(id){
+  const t=S.tasks[id];if(!t)return;
+  if(t.started){await put("tasks",{...t,spent:spent(t),started:null});return}
+  for(const o of tasks())if(o.owner===t.owner&&o.started&&o.id!==id)await put("tasks",{...o,spent:spent(o),started:null});
+  await put("tasks",{...t,started:Date.now(),status:"doing"});
+  const p=S.people[t.owner];if(p&&p.status!=="busy")await patch("people",p.id,{status:"busy"});
+}
+async function move(id,to){const t=S.tasks[id];if(!t)return;const n={...t,status:to};if(to!=="doing"&&t.started){n.spent=spent(t);n.started=null}await put("tasks",n)}
+function openP(edit){editId=edit?sel:null;const p=edit&&S.people[sel];$("dPh").textContent=p?"تعديل العضو":"عضو جديد";$("pName").value=p?p.name:"";$("pRole").value=p?p.role||"":"";$("dP").showModal();$("pName").focus()}
+function openT(owner){
+  const ps=people();if(!ps.length){toast("ضيف عضو الأول");return}
+  $("tOwner").innerHTML=ps.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+  $("tOwner").value=owner||$("flt").value||ps[0].id;$("tTitle").value="";$("dT").showModal();$("tTitle").focus();
+}
+$("fP").addEventListener("submit",async e=>{e.preventDefault();const name=$("pName").value.trim();if(!name)return;const role=$("pRole").value.trim();
+  if(editId&&S.people[editId])await patch("people",editId,{name,role});
+  else{const id=uid();await put("people",{id,name,role,status:"available",created:Date.now()});sel=id}
+  $("dP").close();render()});
+$("fT").addEventListener("submit",async e=>{e.preventDefault();const title=$("tTitle").value.trim();if(!title)return;
+  await put("tasks",{id:uid(),title,owner:$("tOwner").value,status:"todo",spent:0,started:null,created:Date.now()});$("dT").close()});
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>b.closest("dialog").close()));
+$("addP").addEventListener("click",()=>openP(false));
+$("addT").addEventListener("click",()=>openT());
+$("flt").addEventListener("change",renderBoard);
+$("undo").addEventListener("click",async()=>{if(!last)return;const l=last;last=null;$("toast").classList.remove("show");if(l.p)await put("people",l.p);for(const t of l.t)await put("tasks",t)});
+function pick(id){sel=sel===id?null:id;renderPlan();renderPanel()}
+document.addEventListener("keydown",e=>{const a=e.target.closest?.(".av");if(a&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(a.dataset.p)}});
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-p],[data-st],[data-tog],[data-mv],[data-delT],[data-act]");if(!b)return;
+  const d=b.dataset;
+  if(d.p)return pick(d.p);
+  if(d.st&&sel)return patch("people",sel,{status:d.st});
+  if(d.tog)return toggle(d.tog);
+  if(d.mv)return move(d.mv,d.to);
+  if(d.delt){const t=S.tasks[d.delt];if(!t)return;last={t:[{...t}]};await del("tasks",t.id);toast("اتحذفت المهمة",true);return}
+  switch(d.act){
+    case"addP":return openP(false);
+    case"addTfor":return openT(sel);
+    case"editP":return openP(true);
+    case"close":sel=null;renderPlan();renderPanel();return;
+    case"delP":{const p=S.people[sel];if(!p)return;const ts=tasks().filter(t=>t.owner===p.id);last={p:{...p},t:ts.map(t=>({...t}))};sel=null;for(const t of ts)await del("tasks",t.id);await del("people",p.id);toast("اتحذف "+p.name+" ومهامه",true);return}
+  }
+});
+
+/* boot */
+render();
+(async()=>{
+  const timer=setTimeout(()=>{if(!loaded&&!db){}},10000);
+  let d=null;try{d=await window.claude?.use?.("db")}catch(e){}
+  if(!d){
+    if(!loadLocal())sample();
+    $("mode").textContent="وضع المعاينة: البيانات محفوظة في المتصفح ده بس، والأسماء الموجودة أمثلة توضيحية.";
+    render();return;
+  }
+  db=d;S.people={};S.tasks={};render();
+  $("mode").textContent="بيتحمّل…";
+  const lt=setTimeout(()=>{if(!loaded)$("mode").textContent="التحميل بياخد وقت أطول من المعتاد… جرّب تفتح الصفحة تاني."},10000);
+  let got=0;
+  const sub=(col)=>db.collection(col).onSnapshot(snap=>{
+    const m={};snap.docs.forEach(x=>{const v=x.data();const id=v.id||x.id;m[id]={...v,id}});S[col]=m;
+    if(++got>=2&&!loaded){loaded=true;clearTimeout(lt);$("mode").textContent="البيانات مشتركة: أي حد من الفريق يفتح الصفحة يشوف نفس المكتب والمهام."}
+    render();
+  },err=>{clearTimeout(lt);$("mode").textContent="تعذّر تحميل البيانات."});
+  sub("people");sub("tasks");
+  clearTimeout(timer);
+})();
+}
+</script>
+</body>
+</html>
